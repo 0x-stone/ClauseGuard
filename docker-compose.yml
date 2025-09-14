@@ -1,0 +1,9 @@
+services:
+  backend:
+    build: .
+    ports:
+      - "8000:8000"
+    restart: always
+    env_file:
+      - ./.env
+    command: sh -c "sh server.sh"

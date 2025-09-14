@@ -1,0 +1,27 @@
+# Ignore environment files
+.env
+*.env
+src/.env
+
+# Ignore local extensions or dev-only folders
+extension/
+demo/
+node_modules/
+venv/
+__pycache__/
+*.pyc
+
+# Ignore version control
+.git
+.gitignore
+.gitattributes
+
+# Ignore Docker-related files that shouldn't be in the image
+.dockerignore
+Dockerfile*
+
+# Ignore OS / editor junk
+*.swp
+*.swo
+*.DS_Store
+Thumbs.db
