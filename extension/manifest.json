@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "ClauseGuard",
+  "version": "0.0.2",
+  "description": "Flagging hidden risks in terms, policies and contracts so you always sign smart and stay protected.",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "*://*/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": "icons/scan.png"
+  },
+  "icons": {
+  "16": "icons/scan.png",
+  "48": "icons/scan.png",
+  "128": "icons/scan.png"
+},
+  "content_scripts": [
+    {
+      "matches": ["https://*/*", "http://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["icons/scan.svg"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

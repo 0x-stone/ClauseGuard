@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ClauseGuard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 380px;
+      height: 520px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #2d3748;
+      overflow: hidden;
+    }
+
+    .container {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .header {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 20px;
+      border-radius: 0 0 20px 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      position: relative;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #667eea, #764ba2, #667eea);
+      background-size: 200% 100%;
+      animation: shimmer 3s linear infinite;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    .title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #4c51bf;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-icon {
+      font-size: 28px;
+      animation: pulse 2s ease-in-out infinite;
+      fill: #6A5ACD;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #718096;
+      line-height: 1.4;
+    }
+
+    .content {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .content::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .content::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+    }
+
+    .content::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #667eea, #764ba2);
+      border-radius: 3px;
+    }
+
+    .content::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #5a67d8, #6b46c1);
+    }
+
+    .input-section {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .input-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-button {
+      flex: 1;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .tab-button.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .tab-button:not(.active) {
+      background: rgba(102, 126, 234, 0.1);
+      color: #667eea;
+    }
+
+    .tab-button:not(.active):hover {
+      background: rgba(102, 126, 234, 0.2);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .url-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid rgba(102, 126, 234, 0.2);
+      border-radius: 12px;
+      font-size: 14px;
+      background: rgba(255, 255, 255, 0.8);
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    .url-input:focus {
+      border-color: #667eea;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .url-input::placeholder {
+      color: #a0aec0;
+    }
+
+    .file-upload {
+      position: relative;
+      overflow: hidden;
+      display: inline-block;
+      width: 100%;
+    }
+
+    .file-upload input[type=file] {
+      position: absolute;
+      left: -9999px;
+    }
+
+    .file-upload-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px;
+      border: 2px dashed rgba(102, 126, 234, 0.3);
+      border-radius: 12px;
+      background: rgba(102, 126, 234, 0.05);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 14px;
+      color: #667eea;
+      font-weight: 500;
+    }
+
+    .file-upload-label:hover {
+      border-color: #667eea;
+      background: rgba(102, 126, 234, 0.1);
+    }
+
+    .file-upload-label.drag-over {
+      border-color: #667eea;
+      background: rgba(102, 126, 234, 0.15);
+      transform: scale(1.02);
+    }
+
+    .file-name {
+      font-size: 12px;
+      color: #4c51bf;
+      margin-top: 8px;
+      padding: 4px 8px;
+      background: rgba(102, 126, 234, 0.1);
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .document-type-section {
+      margin-top: 16px;
+      padding: 16px;
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+      border-radius: 12px;
+      border: 1px solid rgba(102, 126, 234, 0.1);
+      display: none;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    .document-type-section.show {
+      display: block;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .document-type-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #4c51bf;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .document-type-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .document-type-option {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.7);
+      border: 2px solid rgba(102, 126, 234, 0.1);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .document-type-option:hover {
+      background: rgba(255, 255, 255, 0.9);
+      border-color: rgba(102, 126, 234, 0.3);
+      transform: translateX(4px);
+    }
+
+    .document-type-option.selected {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-color: #667eea;
+      color: white;
+      box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+    }
+
+    .document-type-option.selected:hover {
+      transform: translateX(4px) scale(1.02);
+    }
+
+    .document-type-option::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.6s ease;
+    }
+
+    .document-type-option:hover::before {
+      left: 100%;
+    }
+
+    .document-type-icon {
+      font-size: 20px;
+      margin-right: 12px;
+      min-width: 24px;
+    }
+
+    .document-type-content {
+      flex: 1;
+    }
+
+    .document-type-label {
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    .document-type-description {
+      font-size: 12px;
+      opacity: 0.8;
+      line-height: 1.3;
+    }
+
+    .document-type-option.selected .document-type-description {
+      opacity: 0.9;
+    }
+
+    .terms-container {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .scroll-area {
+      max-height: 160px;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+
+    .scroll-area::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .scroll-area::-webkit-scrollbar-track {
+      background: rgba(102, 126, 234, 0.1);
+      border-radius: 3px;
+    }
+
+    .scroll-area::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #667eea, #764ba2);
+      border-radius: 3px;
+    }
+
+    .scroll-area::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #5a67d8, #6b46c1);
+    }
+
+    .term-item {
+      background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      border-left: 4px solid #667eea;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      font-size: 13px;
+      line-height: 1.4;
+      transition: all 0.3s ease;
+    }
+
+    .term-item:hover {
+      transform: translateX(4px);
+      box-shadow: 0 4px 16px rgba(102, 126, 234, 0.2);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #a0aec0;
+      font-style: italic;
+      font-size: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .empty-icon {
+      font-size: 32px;
+      opacity: 0.5;
+    }
+
+    .scan-button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      color: white;
+      padding: 16px 24px;
+      border-radius: 16px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .scan-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .scan-button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      transition: left 0.6s ease;
+    }
+
+    .scan-button:hover:not(:disabled)::before {
+      left: 100%;
+    }
+
+    .scan-button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 35px rgba(102, 126, 234, 0.6);
+    }
+
+    .scan-button:active:not(:disabled) {
+      transform: translateY(0);
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .scan-icon {
+      font-size: 20px;
+      animation: rotate 2s linear infinite;
+    }
+
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .scan-button:not(:hover) .scan-icon {
+      animation-play-state: paused;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      margin: 16px 0;
+    }
+
+    .status-indicator {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #48bb78;
+      box-shadow: 0 0 0 3px rgba(72, 187, 120, 0.3);
+      animation: statusPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes statusPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .loading {
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="status-indicator"></div>
+      <h1 class="title">
+        <span class="title-icon">
+  <img src="icons/scan.svg" alt="Scan Icon" style="width: 35px; height: 35px; vertical-align: middle;">
+</span>
+        ClauseGuard
+      </h1>
+      <p class="subtitle">Flagging hidden risks in terms, policies and contracts so you always sign smart and stay protected.</p>
+    </div>
+
+    <div class="content">
+      <div class="input-section">
+        <div class="input-tabs">
+          <button class="tab-button active" data-tab="page">Page</button>
+          <button class="tab-button" data-tab="url">URL</button>
+          <button class="tab-button" data-tab="file">File</button>
+        </div>
+        
+        <div id="page-tab" class="tab-content active">
+          <div style="text-align: center; color: #667eea; font-size: 14px; padding: 12px;">
+            📄 Scan current page for all T&C
+          </div>
+        </div>
+        
+        <div id="url-tab" class="tab-content">
+          <input type="url" class="url-input" id="url-input" placeholder="Enter URL to terms or privacy policy...">
+        </div>
+        
+        <div id="file-tab" class="tab-content">
+          <div class="file-upload">
+            <input type="file" id="file-input" accept=".pdf,.txt,.doc,.docx,.html">
+            <label for="file-input" class="file-upload-label" id="file-label">
+              <span>📁</span>
+              <span>Choose file or drag & drop</span>
+            </label>
+          </div>
+          <div id="file-name" class="file-name" style="display: none;"></div>
+          
+          <div id="document-type-section" class="document-type-section">
+            <div class="document-type-title">
+              <span>📋</span>
+              What type of document is this?
+            </div>
+            <div class="document-type-options">
+              <div class="document-type-option" data-type="terms">
+                <div class="document-type-icon">📜</div>
+                <div class="document-type-content">
+                  <div class="document-type-label">Terms & Conditions</div>
+                  <div class="document-type-description">User agreements, service terms, legal conditions</div>
+                </div>
+              </div>
+              <div class="document-type-option" data-type="privacy">
+                <div class="document-type-icon">🔒</div>
+                <div class="document-type-content">
+                  <div class="document-type-label">Privacy Policy</div>
+                  <div class="document-type-description">Data collection, usage, sharing policies</div>
+                </div>
+              </div>
+              <div class="document-type-option" data-type="legal">
+                <div class="document-type-icon">🤝</div>
+                <div class="document-type-content">
+                  <div class="document-type-label">Legal Agreement</div>
+                  <div class="document-type-description">Contracts, licenses, binding agreements</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="terms-container">
+  <div style="font-weight: 600; font-size: 16px; color: #4c51bf; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+    📝 Results
+  </div>
+  <div id="terms-list" class="scroll-area">
+    <div class="empty-state" id="empty-state">
+      <div class="empty-icon">📄</div>
+      <div>No terms flagged yet</div>
+    </div>
+  </div>
+</div>
+
+      <button id="scan-btn" class="scan-button">
+        <span class="scan-icon">🔄</span>
+        <span>Scan for Terms</span>
+      </button>
+    </div>
+  </div>
+
+  <script src="popup.js">
+  </script>
+</body>
+</html>
