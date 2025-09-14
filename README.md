@@ -124,6 +124,4 @@ Open an [issue](../../issues) or reach out — contributions and feedback are al
 ---
 
 ## ⚖️ License  
-
-This repository contains **documentation only**.  
 All rights reserved © 2025 ClauseGuard.  
