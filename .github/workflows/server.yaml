@@ -1,0 +1,83 @@
+name: ClauseGuard Backend Deployment
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SERVER_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H ${{ secrets.SERVER_IP }} >> ~/.ssh/known_hosts
+
+      - name: SSH Agent Setup
+        uses: webfactory/ssh-agent@v0.9.1
+        with:
+          ssh-private-key: ${{ secrets.SERVER_PRIVATE_KEY }}
+
+      - name: Deploy via SSH with sudo
+        run: |
+          ssh -A -o StrictHostKeyChecking=no ubuntu@${{ secrets.SERVER_IP }} 'bash -s' << 'EOF'
+            set -e
+
+            # Log deployment
+            LOG_FILE=~/docker-deployment/logs/deployment-log.txt
+            sudo mkdir -p $(dirname "$LOG_FILE")
+            echo "Deployment started at $(date '+%Y-%m-%d %H:%M:%S')" | sudo tee -a "$LOG_FILE"
+
+            # Prepare project folder
+            sudo mkdir -p ~/docker-deployment
+            cd ~/docker-deployment
+            if [ ! -d ClauseGuard ]; then
+              sudo git clone https://${{ secrets.GIT_TOKEN }}@github.com/0x-stone/ClauseGuard.git
+            fi
+            cd ClauseGuard
+            sudo git reset --hard
+            sudo git pull origin main
+
+            # Start Docker service
+            sudo service docker start
+
+            # Deploy containers
+            sudo docker compose up -d --build
+
+            sleep 10
+
+            # Poll service until ready
+            host="http://localhost:8000"
+            retries=10
+            interval=30
+            i=0
+            while [ $i -lt $retries ]; do
+                curl_result=$(curl -o /dev/null --silent --write-out '%{http_code}' "$host" || true)
+                echo "$curl_result"
+                if [ "$curl_result" -eq "200" ]; then
+                    echo "Service is Up and Running 🎉"
+                    break
+                else
+                    echo "Retry $((i+1))/$retries: waiting $interval seconds..."
+                    sleep $interval
+                fi
+                i=$((i+1))
+            done
+
+            # Check if last retry failed
+            if [ "$curl_result" -ne "200" ]; then
+                echo "Service failed to start after $retries retries 😞"
+                exit 1
+            fi
+
+            # Optional cleanup
+            sudo docker system prune -f
+          EOF
