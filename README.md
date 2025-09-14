@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="icon.png" alt="ClauseGuard Logo" width="120"/>
+  <img src="./demo/icon.png" alt="ClauseGuard Logo" width="120"/>
 </p>
 
 <h1 align="center">ClauseGuard</h1>
@@ -26,9 +26,10 @@ ClauseGuard is a Chrome extension that scans Terms & Conditions, Privacy Policie
 
 ## 🚀 Quick Start  
 
+
 📽️ **Demo Video**  
 
-https://github.com/user-attachments/assets/19fd75e6-e90c-4595-b0b9-50ca9f92b3c2  
+https://github.com/user-attachments/assets/d8f67b37-33b9-47ad-a591-e27ebfab54ba
 
 ⬇️ **[Install from Chrome Web Store](https://chromewebstore.google.com/detail/goeolmaooagghfjhmacleamelfipomia?utm_source=item-share-cb)**  
 
